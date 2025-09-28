@@ -1,0 +1,24 @@
+#!/bin/bash -e
+
+# Enable jemalloc for reduced memory usage and latency.
+if [ -z "${LD_PRELOAD+x}" ]; then
+    LD_PRELOAD=$(find /usr/lib -name libjemalloc.so.2 -print -quit)
+    export LD_PRELOAD
+fi
+
+# Wait for MySQL to be ready
+echo "Waiting for MySQL to be ready..."
+until mysql -h mysql -u rails_user -prails_password -e "SELECT 1" >/dev/null 2>&1; do
+  echo "MySQL is unavailable - sleeping"
+  sleep 1
+done
+echo "MySQL is ready!"
+
+# If running the rails server then create or migrate existing database
+if [ "${1}" == "rails" ] && [ "${2}" == "server" ]; then
+  echo "Setting up database..."
+  bundle exec rails db:create || true
+  bundle exec rails db:migrate || true
+fi
+
+exec bundle exec "${@}"

@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: rails_mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: rails_mysql_online_schema_development
+      MYSQL_USER: rails_user
+      MYSQL_PASSWORD: rails_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --log-bin=mysql-bin --server-id=1 --binlog-format=ROW
+    networks:
+      - rails_network
+
+  web:
+    build: .
+    container_name: rails_app
+    ports:
+      - "3100:3000"
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+    environment:
+      - DATABASE_URL=mysql2://rails_user:rails_password@mysql:3306/rails_mysql_online_schema_development
+      - RAILS_ENV=development
+    depends_on:
+      - mysql
+    networks:
+      - rails_network
+    stdin_open: true
+    tty: true
+    command: ["rails", "server", "-b", "0.0.0.0"]
+
+  schema_tools:
+    image: ubuntu:22.04
+    container_name: schema_tools
+    volumes:
+      - .:/app
+    working_dir: /app
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=rails_user
+      - MYSQL_PASSWORD=rails_password
+      - MYSQL_DATABASE=rails_mysql_online_schema_development
+    depends_on:
+      - mysql
+    networks:
+      - rails_network
+    command: tail -f /dev/null
+
+volumes:
+  mysql_data:
+  bundle_cache:
+
+networks:
+  rails_network:
+    driver: bridge
