@@ -10,7 +10,7 @@
 
 ## 検証環境
 
-- Ruby: 3.3.0
+- Ruby: 3.4.7
 - Bundler: 2.5.3
 - OS: Ubuntu 22.04
 

@@ -17,6 +17,7 @@ default: &default
   password: <%= ENV.fetch("MYSQL_PASSWORD") { "rails_password" } %>
   host: <%= ENV.fetch("MYSQL_HOST") { "mysql" } %>
   port: <%= ENV.fetch("MYSQL_PORT") { 3306 } %>
+  ssl_mode: <%= ENV.fetch("MYSQL_SSL_MODE") { "DISABLED" } %>
 
 development:
   <<: *default
