@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Development Dockerfile with schema migration tools
 
-ARG RUBY_VERSION=3.3.0
+ARG RUBY_VERSION=3.3.4
 FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
 # Rails app lives here
