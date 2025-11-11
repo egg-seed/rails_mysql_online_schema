@@ -6,6 +6,15 @@ if [ -z "${LD_PRELOAD+x}" ]; then
     export LD_PRELOAD
 fi
 
+# Ensure required gems are installed (e.g., when the bundle volume is empty)
+if ! bundle check >/dev/null 2>&1; then
+  echo "Bundler dependencies missing. Installing..."
+  bundle install
+fi
+
+# Ensure stale Puma PID files do not prevent restarts
+rm -f tmp/pids/server.pid
+
 # Wait for MySQL to be ready
 echo "Waiting for MySQL to be ready..."
 until mysql -h mysql -u rails_user -prails_password -e "SELECT 1" >/dev/null 2>&1; do
