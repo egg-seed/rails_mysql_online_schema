@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Development Dockerfile with schema migration tools
 
-ARG RUBY_VERSION=3.3.4
+ARG RUBY_VERSION=3.4
 FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
 # Rails app lives here
@@ -21,7 +21,8 @@ RUN apt-get update -qq && \
     pkg-config \
     wget \
     lsb-release \
-    gnupg2 && \
+    gnupg2 \
+    gpgv && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install Percona Toolkit (pt-online-schema-change)

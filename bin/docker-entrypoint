@@ -17,7 +17,7 @@ rm -f tmp/pids/server.pid
 
 # Wait for MySQL to be ready
 echo "Waiting for MySQL to be ready..."
-until mysql -h mysql -u rails_user -prails_password -e "SELECT 1" >/dev/null 2>&1; do
+until mysql --skip-ssl --skip-ssl-verify-server-cert -h mysql -u rails_user -prails_password -e "SELECT 1" >/dev/null 2>&1; do
   echo "MySQL is unavailable - sleeping"
   sleep 1
 done
